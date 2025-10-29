@@ -1,0 +1,117 @@
+# This workflow will build a Node.js project and deploy it to an Azure Functions App on Windows or Linux when a commit is pushed to your default branch.
+#
+# This workflow assumes you have already created the target Azure Functions app.
+# For instructions see:
+#   - https://learn.microsoft.com/en-us/azure/azure-functions/create-first-function-vs-code-node
+#   - https://learn.microsoft.com/en-us/azure/azure-functions/create-first-function-vs-code-typescript
+#
+# To configure this workflow:
+# 1. Set up the following secrets in your repository:
+#   - AZURE_FUNCTIONAPP_PUBLISH_PROFILE
+# 2. Change env variables for your configuration.
+#
+# For more information on:
+#   - GitHub Actions for Azure: https://github.com/Azure/Actions
+#   - Azure Functions Action: https://github.com/Azure/functions-action
+#   - Publish Profile: https://github.com/Azure/functions-action#using-publish-profile-as-deployment-credential-recommended
+#   - Azure Service Principal for RBAC: https://github.com/Azure/functions-action#using-azure-service-principal-for-rbac-as-deployment-credential
+#
+# For more samples to get started with GitHub Action workflows to deploy to Azure: https://github.com/Azure/actions-workflow-samples/tree/master/FunctionApp
+
+name: Deploy Node.js project to Azure Function App
+
+on:
+  push:
+    branches: ["master"]
+
+env:
+  AZURE_FUNCTIONAPP_NAME: 'your-app-name'   # set this to your function app name on Azure
+  AZURE_FUNCTIONAPP_PACKAGE_PATH: '.'       # set this to the path to your function app project, defaults to the repository root
+  NODE_VERSION: '20.x'                      # set this to the node version to use (e.g. '8.x', '10.x', '12.x')
+
+jobs:
+  build-and-deploy:
+    runs-on: windows-latest # For Linux, use ubuntu-latest
+    environment: dev
+    steps:
+    - name: 'Checkout GitHub Action'
+      uses: actions/checkout@v4
+
+    # If you want to use Azure RBAC instead of Publish Profile, then uncomment the task below
+    # - name: 'Login via Azure CLI'
+    #   uses: azure/login@v1
+    #   with:
+    #     creds: ${{ secrets.AZURE_RBAC_CREDENTIALS }} # set up AZURE_RBAC_CREDENTIALS secrets in your repository
+
+    - name: Setup Node ${{ env.NODE_VERSION }} Environment
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ env.NODE_VERSION }}
+
+    - name: 'Resolve Project Dependencies Using Npm'
+      shell: pwsh # For Linux, use bash
+      run: |
+        pushd './${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}'
+        npm install
+        npm run build --if-present
+        npm run test --if-present
+        popd
+
+    - name: 'Run Azure Functions Action'
+      uses: Azure/functions-action@v1
+      id: fa
+      with:
+        app-name: ${{ env.AZURE_FUNCTIONAPP_NAME }}
+        package: ${{ env.AZURE_FUNCTIONAPP_PACKAGE_PATH }}
+        publish-profile: ${{ secrets.AZURE_FUNCTIONAPP_PUBLISH_PROFILE }} # Remove publish-profile to use Azure RBAC
+                    - الاسم: خوارزمية النشر
+  # يمكنك التثبيت على الالتزام الدقيق أو الإصدار.
+  # الاستخدامات: algorithmiaio/publish-algo-action@aca3c2325ce2dc66951f14a88c2caf0c64ea55c4
+  الاستخدامات: algorithmiaio/publish-algo-action@v0.1.0-rc4
+  مع:
+    # مفتاح API لإدارة الخوارزمية الخاص بك
+    مفتاح واجهة برمجة التطبيقات (mgmt_api):
+    # عنوان API لمجموعة الخوارزميات التي ترغب في الاتصال بها
+    api_address: # اختياري، الافتراضي هو https://api.algorithmia.com
+    # اسم هذه الخوارزمية على Algorithmia
+    اسم الخوارزمية:
+    # معرف لوصف كيفية الترويج لهذا الإصدار
+    version_schema: # اختياري، الافتراضي هو طفيف
+          # Environment variables for Snyk CLI
+
+This page identifies environment variables that you can use to configure specific settings for the CLI.
+
+## **Configure the CLI Cache folder**
+
+`SNYK_CACHE_PATH`
+
+By specifying the environment variable `SNYK_CACHE_PATH`, you can define the path to the folder where the CLI will cache files. You must meet the [access requirements](https://docs.snyk.io/developer-tools/snyk-cli/security-concept-of-operations-for-snyk/access-requirements) for the folder specified.
+
+## **Configure a timeout for CLI operations**
+
+`SNYK_TIMEOUT_SECS`
+
+When you specify an environment variable such as `SNYK_TIMEOUT_SECS=60`, the CLI will cancel all operations after 60 seconds and exit with exit code 69.
+
+The timeout can range from 1 to 2.147.483.648 seconds, approximately 596.523 hours.&#x20;
+
+## **Configure authentication for container registries**
+
+`SNYK_REGISTRY_USERNAME`
+
+For the `snyk container` commands, specify a `USERNAME` to use when connecting to a container registry. Note that using the `--username` option overrides this value. This value is ignored in favor of local Docker binary credentials when Docker is present.
+
+`SNYK_REGISTRY_PASSWORD`
+
+For the `snyk container` commands, specify a `PASSWORD` to use when connecting to a container registry. Note that using the `--password` option overrides this value. This is ignored in favor of local Docker binary credentials when Docker is present.
+
+## **Configure CLI settings**
+
+You can set the following environment variable to change CLI settings.
+
+`SNYK_CFG_<KEY>`
+
+By specifying this variable, you can override any key that is also available as a `snyk config` option.
+
+For example, `SNYK_CFG_ORG=myorg` overrides the default `ORG` in `config` with `myorg`.
+
